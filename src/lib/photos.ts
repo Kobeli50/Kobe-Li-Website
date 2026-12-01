@@ -45,6 +45,11 @@ const photoDetails: Record<string, PhotoDetails> = {
     width: 2200,
     height: 1469,
   },
+  "2026-07-21/DSC_4891": {
+    alt: "Black-and-white view across brick rooftops toward One World Trade Center in Lower Manhattan",
+    width: 2200,
+    height: 1232,
+  },
   "2026-08-24/DSC_6215": {
     alt: "Curved walkways and a sunlit café beneath the tall glass walls of an atrium",
     width: 2200,
@@ -173,7 +178,7 @@ const collectionDefinitions = [
     slug: "landscapes",
     title: "Landscapes",
     coverId: "2026-07-02/DSC_4750",
-    photoIds: ["2026-07-02/DSC_4339", "2026-07-02/DSC_4750"],
+    photoIds: ["2026-07-02/DSC_4339", "2026-07-02/DSC_4750", "2026-07-21/DSC_4891"],
   },
   {
     slug: "architecture",
