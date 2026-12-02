@@ -6,6 +6,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import SelectedPhotos from "@/components/SelectedPhotos";
 import WritingPreview from "@/components/WritingPreview";
+import Investments from "@/components/Investments";
 
 const Index = () => (
   <div className="min-h-screen bg-background">
@@ -15,6 +16,7 @@ const Index = () => (
       <About />
       <Projects />
       <WritingPreview />
+      <Investments />
       <SelectedPhotos />
       <Contact />
     </main>
