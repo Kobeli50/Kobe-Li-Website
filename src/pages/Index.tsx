@@ -14,9 +14,9 @@ const Index = () => (
     <main id="main-content">
       <Hero />
       <About />
+      <Investments />
       <Projects />
       <WritingPreview />
-      <Investments />
       <SelectedPhotos />
       <Contact />
     </main>

@@ -3,9 +3,9 @@ import physicalIntelligenceLogo from "@/assets/companies/physical-intelligence.p
 import "./Investments.css";
 
 const Investments = () => (
-  <section id="investments" className="investments page-width" aria-labelledby="investments-title">
+  <section id="companies" className="investments page-width" aria-labelledby="companies-title">
     <div className="investments__inner">
-      <h2 id="investments-title">Investments</h2>
+      <h2 id="companies-title">Companies</h2>
       <a
         className="investment-card"
         href="https://www.pi.website/"
