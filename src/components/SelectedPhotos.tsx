@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { favorites, formatPhotoDate } from "@/lib/photos";
@@ -99,7 +99,7 @@ const SelectedPhotos = ({ photos = favorites }: { photos?: Photo[] }) => {
               <img src={photo.src} alt={index === currentIndex ? photo.alt : ""} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
             </span>
           ))}
-          <span className="favorite-zoom" aria-hidden="true"><ArrowUpRight size={18} /></span>
+          <span className="favorite-zoom" aria-hidden="true"><Maximize2 size={18} /></span>
         </button>
         <div className="favorite-caption-row">
           <PhotoMetadata photo={current} />
@@ -116,7 +116,7 @@ const SelectedPhotos = ({ photos = favorites }: { photos?: Photo[] }) => {
             </div>
           )}
         </div>
-        <div className="personal-favorites__more"><Link to="/gallery" className="text-link">See More <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+        <div className="personal-favorites__more"><Link to="/gallery" className="text-link">See More</Link></div>
       </div>
       <Dialog open={viewerOpen} onOpenChange={setViewerOpen}>
         <DialogContent

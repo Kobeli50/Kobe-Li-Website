@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
+import "./Contact.css";
 
 const SERVICE_ID = "service_ayn6eya";
 const TEMPLATE_ID = "template_kyawugh";
@@ -84,19 +83,30 @@ const recordSend = () => {
   });
 };
 
+type ContactField = "name" | "email" | "message";
+type FieldErrors = Partial<Record<ContactField, string>>;
+type SubmissionStatus = { kind: "pending" | "success" | "error"; message: string } | null;
+
 const Contact = () => {
-  const { toast } = useToast();
   const form = useRef<HTMLFormElement>(null);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submission, setSubmission] = useState<SubmissionStatus>(null);
+  const sending = useRef(false);
   const mountedAt = useRef<number>(0);
 
   useEffect(() => {
     mountedAt.current = Date.now();
   }, []);
 
+  const clearFieldError = (field: ContactField) => {
+    setErrors((current) => ({ ...current, [field]: undefined }));
+    setSubmission(null);
+  };
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.current) return;
+    if (!form.current || sending.current) return;
 
     const fd = new FormData(form.current);
     const honeypot = String(fd.get("website") ?? "");
@@ -106,79 +116,65 @@ const Contact = () => {
 
     // Honeypot: silently accept so bots don't learn they were caught.
     if (honeypot) {
-      toast({
-        title: "Message sent!",
-        description: "Thank you for your message. I'll get back to you soon.",
+      setErrors({});
+      setSubmission({
+        kind: "success",
+        message: "Message sent! Thank you for your message. I'll get back to you soon.",
       });
       form.current.reset();
       return;
     }
 
     if (Date.now() - mountedAt.current < MIN_FILL_MS) {
-      toast({
-        title: "Slow down a moment",
-        description: "Please take a few seconds to fill out the form.",
-        variant: "destructive",
+      setSubmission({
+        kind: "error",
+        message: "Please take a few seconds to fill out the form.",
       });
       return;
     }
 
-    if (!EMAIL_RE.test(email)) {
-      toast({
-        title: "Invalid email",
-        description: "Please enter a valid email address.",
-        variant: "destructive",
-      });
-      return;
-    }
-
+    const nextErrors: FieldErrors = {};
     const domain = email.split("@")[1]?.toLowerCase() ?? "";
-    if (DISPOSABLE_DOMAINS.has(domain)) {
-      toast({
-        title: "Disposable email not allowed",
-        description: "Please use a real email address so I can reply.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (name.length < 2 || name.length > 100) {
-      toast({
-        title: "Invalid name",
-        description: "Name must be between 2 and 100 characters.",
-        variant: "destructive",
-      });
-      return;
+      nextErrors.name = "Name must be between 2 and 100 characters.";
     }
-
+    if (!EMAIL_RE.test(email)) {
+      nextErrors.email = "Please enter a valid email address.";
+    } else if (DISPOSABLE_DOMAINS.has(domain)) {
+      nextErrors.email = "Please use a real email address so I can reply.";
+    }
     if (message.length < 10 || message.length > 5000) {
-      toast({
-        title: "Invalid message",
-        description: "Message must be between 10 and 5000 characters.",
-        variant: "destructive",
+      nextErrors.message = "Message must be between 10 and 5000 characters.";
+    }
+    setErrors(nextErrors);
+
+    const firstInvalidField = (["name", "email", "message"] as ContactField[])
+      .find((field) => nextErrors[field]);
+    if (firstInvalidField) {
+      setSubmission({ kind: "error", message: "Please check the highlighted fields." });
+      window.requestAnimationFrame(() => {
+        form.current?.querySelector<HTMLElement>(`#${firstInvalidField}`)?.focus();
       });
       return;
     }
 
     const rate = checkRateLimit();
     if (!rate.ok) {
-      toast({
-        title: "Too many messages",
-        description: rate.reason,
-        variant: "destructive",
-      });
+      setSubmission({ kind: "error", message: rate.reason });
       return;
     }
 
+    sending.current = true;
     setLoading(true);
+    setSubmission({ kind: "pending", message: "Sending your message..." });
     emailjs
       .sendForm(SERVICE_ID, TEMPLATE_ID, form.current, PUBLIC_KEY)
       .then(
         () => {
           recordSend();
-          toast({
-            title: "Message sent!",
-            description: "Thank you for your message. I'll get back to you soon.",
+          setSubmission({
+            kind: "success",
+            message: "Message sent! Thank you for your message. I'll get back to you soon.",
           });
           form.current?.reset();
           mountedAt.current = Date.now();
@@ -193,110 +189,131 @@ const Contact = () => {
               ? (error as { text: string }).text
               : String(error);
           console.error("[EmailJS] send failed", { status, text, error });
-          toast({
-            title: "Failed to send message",
-            description: `Error ${status}: ${text}. Please try again later.`,
-            variant: "destructive",
+          setSubmission({
+            kind: "error",
+            message: "Your message couldn't be sent. Your text is still here—please try again.",
           });
         }
       )
-      .finally(() => setLoading(false));
+      .finally(() => {
+        sending.current = false;
+        setLoading(false);
+      });
   };
 
   return (
-    <section id="contact" className="py-20">
-      <div className="container mx-auto px-6">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Contact Me</h2>
-
-          <Card className="border-border shadow-medium">
-            <CardHeader>
-              <CardTitle>Get In Touch</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form ref={form} onSubmit={handleSubmit} className="space-y-6" noValidate>
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: "-10000px",
-                    top: "auto",
-                    width: "1px",
-                    height: "1px",
-                    overflow: "hidden",
-                  }}
-                >
-                  <label htmlFor="website">Website (leave empty)</label>
-                  <input
-                    type="text"
-                    id="website"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Name *</Label>
-                    <Input
-                      id="name"
-                      name="user_name"
-                      placeholder="Your name"
-                      required
-                      maxLength={100}
-                      className="border-border focus:border-accent"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email *</Label>
-                    <Input
-                      id="email"
-                      name="user_email"
-                      type="email"
-                      placeholder="your@email.com"
-                      required
-                      maxLength={254}
-                      className="border-border focus:border-accent"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    placeholder="What's this about?"
-                    maxLength={200}
-                    className="border-border focus:border-accent"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message">Message *</Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    placeholder="Your message..."
-                    rows={6}
-                    required
-                    maxLength={5000}
-                    className="border-border focus:border-accent resize-none"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full bg-gradient-hero hover:opacity-90 text-white py-3"
-                  disabled={loading}
-                >
-                  {loading ? "Sending..." : "Send Message"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+    <section id="contact" className="contact-section page-width" aria-labelledby="contact-title">
+      <div className="contact-section__inner">
+        <div className="contact-section__heading">
+          <h2 id="contact-title">Contact Me</h2>
+          <p>Get In Touch</p>
         </div>
+        <form ref={form} onSubmit={handleSubmit} className="contact-form" noValidate aria-busy={loading}>
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "-10000px",
+              top: "auto",
+              width: "1px",
+              height: "1px",
+              overflow: "hidden",
+            }}
+          >
+            <label htmlFor="website">Website (leave empty)</label>
+            <input
+              type="text"
+              id="website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="contact-form__row">
+            <div className="contact-form__field">
+              <Label htmlFor="name">Name *</Label>
+              <Input
+                id="name"
+                name="user_name"
+                placeholder="Your name"
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+                readOnly={loading}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "name-error" : undefined}
+                onChange={() => clearFieldError("name")}
+              />
+              {errors.name && <p id="name-error" className="contact-form__error">{errors.name}</p>}
+            </div>
+            <div className="contact-form__field">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                name="user_email"
+                type="email"
+                placeholder="your@email.com"
+                required
+                maxLength={254}
+                autoComplete="email"
+                readOnly={loading}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
+                onChange={() => clearFieldError("email")}
+              />
+              {errors.email && <p id="email-error" className="contact-form__error">{errors.email}</p>}
+            </div>
+          </div>
+
+          <div className="contact-form__field">
+            <Label htmlFor="subject">Subject</Label>
+            <Input
+              id="subject"
+              name="subject"
+              placeholder="What's this about?"
+              maxLength={200}
+              readOnly={loading}
+              onChange={() => setSubmission(null)}
+            />
+          </div>
+
+          <div className="contact-form__field">
+            <Label htmlFor="message">Message *</Label>
+            <Textarea
+              id="message"
+              name="message"
+              placeholder="Your message..."
+              rows={6}
+              required
+              minLength={10}
+              maxLength={5000}
+              readOnly={loading}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? "message-hint message-error" : "message-hint"}
+              onChange={() => clearFieldError("message")}
+            />
+            <p id="message-hint" className="contact-form__hint">10–5,000 characters.</p>
+            {errors.message && <p id="message-error" className="contact-form__error">{errors.message}</p>}
+          </div>
+
+          <Button
+            type="submit"
+            className="contact-form__submit"
+            disabled={loading}
+          >
+            {loading ? "Sending..." : "Send Message"}
+          </Button>
+          <p
+            className={`contact-form__status${submission ? ` contact-form__status--${submission.kind}` : ""}`}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {submission?.message}
+          </p>
+        </form>
       </div>
     </section>
   );

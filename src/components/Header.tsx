@@ -1,4 +1,4 @@
-import { Menu, ArrowUpRight } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -22,13 +22,13 @@ const Header = () => {
         <nav className="desktop-nav" aria-label="Main navigation">
           {navLinks.map(({ label, href }) => (
             <a key={label} href={href} aria-current={href === "/gallery" && pathname.startsWith(href) ? "page" : href === pathname ? "page" : undefined}>
-              {label}{label === "Contact" && <ArrowUpRight size={14} />}
+              {label}
             </a>
           ))}
         </nav>
         <Sheet>
           <SheetTrigger asChild><button type="button" className="mobile-menu" aria-label="Open menu"><Menu size={23} /></button></SheetTrigger>
-          <SheetContent className="flex flex-col gap-8" onCloseAutoFocus={(event) => {
+          <SheetContent className="site-menu flex flex-col gap-8" aria-describedby={undefined} onCloseAutoFocus={(event) => {
             if (followedMobileLink.current) event.preventDefault();
             followedMobileLink.current = false;
           }}>

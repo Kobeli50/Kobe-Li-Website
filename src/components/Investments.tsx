@@ -1,29 +1,25 @@
-import { ArrowUpRight } from "lucide-react";
 import physicalIntelligenceLogo from "@/assets/companies/physical-intelligence.png";
-import "./Investments.css";
+import "./PortfolioSections.css";
 
 const Investments = () => (
-  <section id="companies" className="investments page-width" aria-labelledby="companies-title">
-    <div className="investments__inner">
-      <h2 id="companies-title">Companies</h2>
+  <section id="companies" className="portfolio-section portfolio-section--first page-width" aria-labelledby="companies-title">
+    <div className="portfolio-section__inner">
+      <h2 id="companies-title" className="portfolio-section__title">Companies</h2>
       <a
-        className="investment-card"
+        className="portfolio-entry"
         href="https://www.pi.website/"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <span className="investment-card__logo">
+        <span className="portfolio-entry__icon">
           <img src={physicalIntelligenceLogo} alt="Physical Intelligence logo" width={48} height={48} loading="lazy" />
         </span>
-        <div className="investment-card__copy">
-          <p className="eyebrow">Early investor</p>
+        <div className="portfolio-entry__copy">
+          <p className="portfolio-entry__label">Early investor</p>
           <h3>Physical Intelligence</h3>
-          <p className="investment-card__description">Invested through an SPV.</p>
+          <p>Invested through an SPV.</p>
+          <span className="portfolio-entry__action">Visit website<span className="sr-only"> (opens in a new tab)</span></span>
         </div>
-        <span className="investment-card__link">
-          Visit website <ArrowUpRight size={18} aria-hidden="true" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </span>
       </a>
     </div>
   </section>

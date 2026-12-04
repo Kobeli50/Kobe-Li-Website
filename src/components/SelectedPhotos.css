@@ -13,6 +13,7 @@
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
+  border-radius: 8px;
   background: #e8e8de;
   cursor: zoom-in;
 }
@@ -28,13 +29,14 @@
   width: 40px;
   height: 40px;
   background: #f5f4ef;
+  border-radius: 6px;
   color: #414936;
   opacity: 0;
   transition: opacity .2s ease;
 }
 .favorite-frame:hover .favorite-zoom, .favorite-frame:focus-visible .favorite-zoom { opacity: 1; }
 .favorite-caption-row, .favorite-lightbox__footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; margin-top: 10px; }
-.favorite-metadata { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; font-size: 11px; color: #626959; line-height: 1.6; }
+.favorite-metadata { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; font-size: .8125rem; color: #626959; line-height: 1.6; }
 .favorite-metadata time { font-variant-numeric: tabular-nums; }
 .favorite-metadata a { display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; text-underline-offset: 4px; }
 .favorite-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; color: #414936; }
